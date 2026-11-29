@@ -1,1 +1,0 @@
-# IPTV Autobot package
