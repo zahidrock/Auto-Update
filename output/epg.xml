@@ -1,18 +1,2 @@
 <?xml version="1.0" ?>
-<tv generator-info-name="IPTV AutoBot" generator-info-url="https://github.com/zahidrock/Auto-Update">
-  <channel id="ndtv_india">
-    <display-name>NDTV India</display-name>
-  </channel>
-  <channel id="dw_english">
-    <display-name>DW English</display-name>
-  </channel>
-  <channel id="cgtn_english">
-    <display-name>CGTN English</display-name>
-  </channel>
-  <channel id="nasa_tv_public">
-    <display-name>NASA TV Public</display-name>
-  </channel>
-  <channel id="red_bull_tv">
-    <display-name>Red Bull TV</display-name>
-  </channel>
-</tv>
+<tv generator-info-name="IPTV AutoBot" generator-info-url="https://github.com/zahidrock/Auto-Update"/>
