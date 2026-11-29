@@ -33,6 +33,7 @@ from src.scrapers.hindi.hindi_music_scraper import HindiMusicScraper
 from src.scrapers.kolkata.kolkata_movies_scraper import KolkataMoviesScraper
 from src.scrapers.kolkata.kolkata_music_scraper import KolkataMusicScraper
 from src.utils.helpers import classify_target_channel, is_radio_channel
+from src.protection.token_engine import TokenProtectionEngine
 from src.utils.http_client import HttpClient
 from src.utils.logger import logger
 from src.validators.deduplicator import Deduplicator
@@ -124,10 +125,17 @@ async def run_pipeline():
     logger.info(f"Total raw target channels scraped: {len(all_channels)}")
 
     # ----------------------------------------------------
+    # Step 2.5: Token & DRM Protection Auto-Refresh
+    # ----------------------------------------------------
+    logger.info("\n--- Phase 2.5: Token & DRM Protection Processing ---")
+    token_engine = TokenProtectionEngine(http_client=http_client)
+    all_channels = await token_engine.refresh_channels(all_channels)
+
+    # ----------------------------------------------------
     # Step 3: Stream Health Check
     # ----------------------------------------------------
     logger.info("\n--- Phase 3: Stream Validation & Health Check ---")
-    health_checker = HealthChecker(http_client=http_client, max_concurrent=50)
+    health_checker = HealthChecker(http_client=http_client, max_concurrent=50, token_engine=token_engine)
     active_channels, dead_channels = await health_checker.validate_channels(all_channels)
 
     # ----------------------------------------------------

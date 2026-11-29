@@ -6,14 +6,15 @@ and can actually be played.
 
 import asyncio
 from datetime import datetime
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 from src.models import Channel
+from src.protection.token_engine import TokenProtectionEngine
 from src.utils.http_client import HttpClient
 from src.utils.logger import logger
 
 
 class HealthChecker:
-    """Validates IPTV stream health asynchronously with high concurrency."""
+    """Validates IPTV stream health asynchronously with high concurrency and DRM/token renewal."""
 
     VALID_CONTENT_TYPES = (
         "application/vnd.apple.mpegurl",
@@ -26,12 +27,18 @@ class HealthChecker:
         "application/octet-stream",
     )
 
-    def __init__(self, http_client: Optional[HttpClient] = None, max_concurrent: int = 50):
+    def __init__(
+        self,
+        http_client: Optional[HttpClient] = None,
+        max_concurrent: int = 50,
+        token_engine: Optional[TokenProtectionEngine] = None,
+    ):
         self.http = http_client or HttpClient(timeout=8)
         self.semaphore = asyncio.Semaphore(max_concurrent)
+        self.token_engine = token_engine or TokenProtectionEngine(http_client=self.http)
 
-    async def check_channel(self, channel: Channel) -> bool:
-        """Check a single channel stream health."""
+    async def check_channel(self, channel: Channel, retry_auth: bool = True) -> bool:
+        """Check a single channel stream health, with auto-retry on expired tokens."""
         async with self.semaphore:
             channel.last_checked = datetime.utcnow().isoformat()
             headers = {}
@@ -43,6 +50,11 @@ class HealthChecker:
             is_up, status_code, content_type = await self.http.check_url(channel.url, headers=headers)
 
             if not is_up:
+                # Attempt token renewal on 401/403 or protected streams
+                if retry_auth and (status_code in (401, 403) or channel.token_source or channel.token_expiry):
+                    renewed = await self.token_engine.renew_channel_token(channel)
+                    if renewed:
+                        return await self.check_channel(channel, retry_auth=False)
                 channel.is_active = False
                 return False
 
@@ -54,10 +66,15 @@ class HealthChecker:
                     channel.is_active = False
                     return False
 
-            # Deep check for .m3u8: fetch first few lines to ensure valid manifest
+            # Deep check for manifests
             if ".m3u8" in channel.url.lower():
                 manifest_text = await self.http.get_text(channel.url, headers=headers)
                 if manifest_text and not manifest_text.startswith("#EXTM3U"):
+                    channel.is_active = False
+                    return False
+            elif ".mpd" in channel.url.lower():
+                manifest_text = await self.http.get_text(channel.url, headers=headers)
+                if manifest_text and "<mpd" not in manifest_text.lower():
                     channel.is_active = False
                     return False
 

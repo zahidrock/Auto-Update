@@ -23,12 +23,17 @@ class Channel:
     http_referrer: Optional[str] = None
     user_agent: Optional[str] = None
     extra_headers: Dict[str, str] = field(default_factory=dict)
+    drm_type: Optional[str] = None
+    drm_key: Optional[str] = None
+    manifest_type: Optional[str] = None
+    token_source: Optional[str] = None
+    token_expiry: Optional[int] = None
     first_seen: str = field(default_factory=lambda: datetime.utcnow().isoformat())
     last_checked: Optional[str] = None
     reliability_score: float = 1.0
 
     def to_m3u_entry(self) -> str:
-        """Generate M3U format entry for this channel."""
+        """Generate M3U format entry for this channel including Kodi DRM & token tags."""
         attrs = []
         if self.tvg_id:
             attrs.append(f'tvg-id="{self.tvg_id}"')
@@ -41,10 +46,18 @@ class Channel:
         attrs.append(f'group-title="{group}"')
 
         header_tags = []
+        if self.manifest_type:
+            header_tags.append(f'#KODIPROP:inputstream.adaptive.manifest_type={self.manifest_type}')
+        if self.drm_type:
+            header_tags.append(f'#KODIPROP:inputstream.adaptive.license_type={self.drm_type}')
+        if self.drm_key:
+            header_tags.append(f'#KODIPROP:inputstream.adaptive.license_key={self.drm_key}')
         if self.http_referrer:
             header_tags.append(f'#EXTVLCOPT:http-referrer={self.http_referrer}')
         if self.user_agent:
             header_tags.append(f'#EXTVLCOPT:http-user-agent={self.user_agent}')
+        for k, v in self.extra_headers.items():
+            header_tags.append(f'#EXTHTTP:{{"{k}":"{v}"}}')
 
         attr_str = " ".join(attrs)
         lines = [f"#EXTINF:-1 {attr_str},{self.name}"]
@@ -67,6 +80,11 @@ class Channel:
             "is_active": self.is_active,
             "resolution": self.resolution,
             "bitrate": self.bitrate,
+            "drm_type": self.drm_type,
+            "drm_key": self.drm_key,
+            "manifest_type": self.manifest_type,
+            "token_source": self.token_source,
+            "token_expiry": self.token_expiry,
             "first_seen": self.first_seen,
             "last_checked": self.last_checked,
             "reliability_score": self.reliability_score,

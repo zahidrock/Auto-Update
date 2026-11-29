@@ -56,6 +56,7 @@ flowchart TD
 
 - 🔄 **Fully Automated:** Runs every 6 hours via GitHub Actions — zero maintenance required
 - 🤖 **Autonomous Scraper Synthesis:** The intelligence engine analyzes newly learned stream hosts and autonomously writes new scraper Python modules under `src/scrapers/generated/` to continuously grow channel harvest tools
+- 🔐 **Token & DRM Auto-Refresh Engine:** Automatically detects and renews expired stream tokens (Akamai EdgeAuth `hdnts`, Wowza `wmsAuthSign`, Flussonic, epoch timestamp tokens) and formats Kodi/IPTV `#KODIPROP` DRM metadata tags (Widevine DASH MPD & Clearkey)
 - 🚫 **Strict Radio Exclusion:** Radio stations, FM frequencies, Betar broadcasts, and audio-only streams are strictly banned and excluded across all pipelines
 - ⚡ **Multi-Level Health Checks:** Validates stream headers and HLS manifests with 50+ concurrent async checks
 - 🧹 **Smart Deduplication:** Removes duplicates via URL normalization and fuzzy channel name matching

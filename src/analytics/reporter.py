@@ -49,6 +49,7 @@ class Reporter:
             f"- **Total Discovered:** {total_discovered}",
             f"- **Active Channels:** {len(active_channels)}",
             f"- **Dead/Unreachable:** {len(dead_channels)}",
+            f"- **DRM/Token Protected:** {sum(1 for c in active_channels if c.drm_type or c.token_expiry or 'token=' in c.url.lower())}",
             f"- **Success Rate:** {(len(active_channels) / total_discovered * 100) if total_discovered else 0:.1f}%",
             "",
             "## 🌐 Channels by Language",
