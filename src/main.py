@@ -24,13 +24,14 @@ from src.models import Channel
 from src.scrapers.bangla.bangla_news_scraper import BanglaNewsScraper
 from src.scrapers.bangla.bdix_scraper import BDIXScraper
 from src.scrapers.bangla.btv_scraper import BTVScraper
-from src.scrapers.bangla.radio_bangla_scraper import BanglaRadioScraper
 from src.scrapers.dynamic_scraper import DynamicScraper
-from src.scrapers.english.news_live_scraper import EnglishNewsScraper
-from src.scrapers.english.public_broadcast_scraper import PublicBroadcastScraper
-from src.scrapers.hindi.dd_freedish_scraper import DDFreeDishScraper
-from src.scrapers.hindi.hindi_news_scraper import HindiNewsScraper
-from src.scrapers.hindi.radio_hindi_scraper import HindiRadioScraper
+from src.scrapers.english.english_movies_scraper import EnglishMoviesScraper
+from src.scrapers.english.english_music_scraper import EnglishMusicScraper
+from src.scrapers.hindi.hindi_movies_scraper import HindiMoviesScraper
+from src.scrapers.hindi.hindi_music_scraper import HindiMusicScraper
+from src.scrapers.kolkata.kolkata_movies_scraper import KolkataMoviesScraper
+from src.scrapers.kolkata.kolkata_music_scraper import KolkataMusicScraper
+from src.utils.helpers import classify_target_channel
 from src.utils.http_client import HttpClient
 from src.utils.logger import logger
 from src.validators.deduplicator import Deduplicator
@@ -63,21 +64,22 @@ async def run_pipeline():
     # ----------------------------------------------------
     # Step 2: Channel Scraping (All Sources)
     # ----------------------------------------------------
-    logger.info("\n--- Phase 2: Channel Scraping ---")
+    logger.info("\n--- Phase 2: Targeted Channel Scraping ---")
     scrapers = [
-        # Bangla
+        # 1. Bangladeshi All Channels
         BDIXScraper(http_client=http_client),
         BanglaNewsScraper(http_client=http_client),
         BTVScraper(http_client=http_client),
-        BanglaRadioScraper(http_client=http_client),
-        # Hindi
-        DDFreeDishScraper(http_client=http_client),
-        HindiNewsScraper(http_client=http_client),
-        HindiRadioScraper(http_client=http_client),
-        # English
-        EnglishNewsScraper(http_client=http_client),
-        PublicBroadcastScraper(http_client=http_client),
-        # Dynamic (Learned from GitHub intelligence)
+        # 2. Hindi Movies & Music (focus on paid/premium)
+        HindiMoviesScraper(http_client=http_client),
+        HindiMusicScraper(http_client=http_client),
+        # 3. Kolkata Bangla Movies & Music
+        KolkataMoviesScraper(http_client=http_client),
+        KolkataMusicScraper(http_client=http_client),
+        # 4. English Movies & Music (focus on paid/premium)
+        EnglishMoviesScraper(http_client=http_client),
+        EnglishMusicScraper(http_client=http_client),
+        # 5. Dynamic (Discovered & Learned from GitHub intelligence)
         DynamicScraper(http_client=http_client),
     ]
 
@@ -87,11 +89,32 @@ async def run_pipeline():
     all_channels: List[Channel] = []
     sources_summary: Dict[str, int] = {}
 
+    target_categories = {
+        "bd_channels",
+        "hindi_movies",
+        "hindi_music",
+        "kolkata_movies",
+        "kolkata_music",
+        "english_movies",
+        "english_music",
+    }
+
     for res in scrape_results:
-        all_channels.extend(res.channels)
+        for ch in res.channels:
+            # Ensure channel matches target categories
+            cat = ch.category
+            if cat not in target_categories:
+                detected_cat = classify_target_channel(ch.name, ch.group_title or "")
+                if detected_cat:
+                    ch.category = detected_cat
+                    cat = detected_cat
+
+            if cat in target_categories:
+                all_channels.append(ch)
+
         sources_summary[res.source_name] = len(res.channels)
 
-    logger.info(f"Total raw channels scraped: {len(all_channels)}")
+    logger.info(f"Total raw target channels scraped: {len(all_channels)}")
 
     # ----------------------------------------------------
     # Step 3: Stream Health Check

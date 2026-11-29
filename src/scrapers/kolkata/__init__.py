@@ -1,0 +1,1 @@
+"""Kolkata Bangla scrapers package."""

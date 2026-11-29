@@ -25,12 +25,13 @@ class BanglaNewsScraper(BaseScraper):
 
     async def scrape(self) -> List[Channel]:
         channels = []
-        for name, url, category in self.STREAMS:
+        for name, url, _ in self.STREAMS:
             channels.append(Channel(
                 name=name,
                 url=url,
                 language="bangla",
-                category=category,
+                category="bd_channels",
+                group_title="Bangladeshi TV",
                 source_name=self.name,
                 tvg_name=name,
             ))

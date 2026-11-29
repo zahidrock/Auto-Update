@@ -37,14 +37,20 @@ class DynamicScraper(BaseScraper):
                     name_candidate = clean_part.replace("_", " ").replace("-", " ").title()
                     break
 
+            from src.utils.helpers import classify_target_channel
+            target_category = classify_target_channel(name_candidate)
+            if not target_category:
+                # Skip streams that don't match the user's specific target channel list
+                continue
+
             lang = detect_language_from_name(name_candidate)
-            category = detect_category_from_name(name_candidate)
 
             channels.append(Channel(
                 name=name_candidate,
                 url=url,
                 language=lang,
-                category=category,
+                category=target_category,
+                group_title=target_category.replace("_", " ").title(),
                 source_name=f"Learned ({item.get('discovered_from', 'unknown')})",
                 tvg_name=name_candidate,
             ))

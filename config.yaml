@@ -10,20 +10,16 @@ settings:
 intelligence:
   enabled: true
   github_search_queries:
-    - "iptv bangla m3u"
-    - "iptv bangladesh playlist"
-    - "bdix iptv stream"
-    - "bangla live tv stream"
-    - "hindi iptv m3u"
-    - "indian iptv channels"
-    - "jiotv stream url"
-    - "dd free dish m3u"
-    - "free iptv english"
-    - "iptv scraper python"
-    - "m3u8 stream collector"
-    - "iptv auto update"
-    - "hls stream finder"
-    - "live tv stream url"
+    - "bangladesh iptv m3u live"
+    - "bdix live tv playlist m3u8"
+    - "hindi movie iptv m3u star gold"
+    - "hindi music channels iptv 9xm"
+    - "jalsha movies zee bangla cinema iptv"
+    - "kolkata bangla tv m3u playlist"
+    - "english movies iptv hbo sony pix"
+    - "english music channels vh1 mtv m3u"
+    - "premium iptv playlist m3u8"
+    - "paid tv channels m3u stream"
   max_repos_per_query: 20
   repo_freshness_days: 90
   min_repo_stars: 0
@@ -38,20 +34,22 @@ output:
   generate_report: true
   generate_learning_report: true
 
-languages:
-  - bangla
-  - hindi
-  - english
-
+# Target categories requested:
+# - Bangladeshi all channels
+# - Hindi Movie
+# - Hindi Music
+# - Kolkata Bangla Movie
+# - Kolkata Bangla Music
+# - English Movie
+# - English Music
 categories:
-  - news
-  - sports
-  - entertainment
-  - music
-  - kids
-  - religious
-  - education
-  - radio
+  - bd_channels
+  - hindi_movies
+  - hindi_music
+  - kolkata_movies
+  - kolkata_music
+  - english_movies
+  - english_music
 
 rate_limiting:
   enabled: true

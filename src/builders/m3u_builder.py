@@ -53,7 +53,37 @@ class M3UBuilder:
             f.write(main_content)
         generated_files["main"] = main_path
 
-        # 2. Split by Language
+        # 2. Target Category Playlists (Exact user requirements)
+        # - Bangladeshi All Channels (bd_channels.m3u)
+        # - Hindi Movie (hindi_movies.m3u)
+        # - Hindi Music (hindi_music.m3u)
+        # - Kolkata Bangla Movie (kolkata_movies.m3u)
+        # - Kolkata Bangla Music (kolkata_music.m3u)
+        # - English Movie (english_movies.m3u)
+        # - English Music (english_music.m3u)
+        by_category: Dict[str, List[Channel]] = {}
+        for c in channels:
+            by_category.setdefault(c.category.lower(), []).append(c)
+
+        target_splits = {
+            "bd_channels": "Bangladeshi All Channels",
+            "hindi_movies": "Hindi Movie Channels",
+            "hindi_music": "Hindi Music Channels",
+            "kolkata_movies": "Kolkata Bangla Movie Channels",
+            "kolkata_music": "Kolkata Bangla Music Channels",
+            "english_movies": "English Movie Channels",
+            "english_music": "English Music Channels",
+        }
+
+        for cat_key, display_title in target_splits.items():
+            cat_channels = by_category.get(cat_key, [])
+            cat_path = self.output_dir / f"{cat_key}.m3u"
+            content = self._generate_m3u_content(cat_channels, display_title)
+            with open(cat_path, "w", encoding="utf-8") as f:
+                f.write(content)
+            generated_files[cat_key] = cat_path
+
+        # Also maintain convenient language bundles
         by_language: Dict[str, List[Channel]] = {}
         for c in channels:
             by_language.setdefault(c.language.lower(), []).append(c)
@@ -61,23 +91,10 @@ class M3UBuilder:
         for lang in ("bangla", "hindi", "english"):
             lang_channels = by_language.get(lang, [])
             lang_path = self.output_dir / f"{lang}.m3u"
-            content = self._generate_m3u_content(lang_channels, f"{lang.title()} Channels")
+            content = self._generate_m3u_content(lang_channels, f"{lang.title()} Target Channels")
             with open(lang_path, "w", encoding="utf-8") as f:
                 f.write(content)
             generated_files[lang] = lang_path
-
-        # 3. Split by Category (News, Sports, Radio)
-        by_category: Dict[str, List[Channel]] = {}
-        for c in channels:
-            by_category.setdefault(c.category.lower(), []).append(c)
-
-        for cat in ("news", "sports", "radio", "entertainment"):
-            cat_channels = by_category.get(cat, [])
-            cat_path = self.output_dir / f"{cat}.m3u"
-            content = self._generate_m3u_content(cat_channels, f"{cat.title()} Channels")
-            with open(cat_path, "w", encoding="utf-8") as f:
-                f.write(content)
-            generated_files[cat] = cat_path
 
         logger.info(f"Built {len(generated_files)} M3U playlist files in {self.output_dir}")
         return generated_files

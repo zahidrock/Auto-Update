@@ -17,12 +17,13 @@ You can use these direct raw URLs in any IPTV player (VLC, TiviMate, OTT Navigat
 | Playlist | Raw Link | Description |
 |---|---|---|
 | **🌐 All Channels** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/playlist.m3u` | Combined full playlist |
-| **🇧🇩 Bangla Only** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/bangla.m3u` | Bangla channels & BDIX |
-| **🇮🇳 Hindi Only** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/hindi.m3u` | DD Free Dish & Hindi news |
-| **🇬🇧 English Only** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/english.m3u` | International news & broadcasts |
-| **📰 News** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/news.m3u` | News channels only |
-| **⚽ Sports** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/sports.m3u` | Sports channels only |
-| **📻 Radio** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/radio.m3u` | Bangla & Hindi radio streams |
+| **🇧🇩 Bangladeshi All** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/bd_channels.m3u` | All BD National, Entertainment, News, Sports |
+| **🎬 Hindi Movies** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/hindi_movies.m3u` | Star Gold, Sony Max, Zee Cinema, &pictures, etc. |
+| **🎵 Hindi Music** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/hindi_music.m3u` | 9XM, MTV India, Zing, Mastiii, Zoom, etc. |
+| **🎥 Kolkata Movies** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/kolkata_movies.m3u` | Jalsha Movies, Zee Bangla Cinema, Colors Bangla |
+| **🎶 Kolkata Music** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/kolkata_music.m3u` | Sangeet Bangla, Dhoom Music, Bangla Talkies |
+| **🍿 English Movies** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/english_movies.m3u` | HBO, Star Movies, Sony PIX, Movies Now, etc. |
+| **🎸 English Music** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/english_music.m3u` | MTV Live, Club MTV, VH1, Trace Urban, etc. |
 | **📋 EPG Guide** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/epg.xml` | XMLTV electronic program guide |
 | **📊 JSON API** | `https://raw.githubusercontent.com/zahidrock/Auto-Update/main/output/channels.json` | Full channel metadata |
 
