@@ -25,13 +25,14 @@ from src.scrapers.bangla.bangla_news_scraper import BanglaNewsScraper
 from src.scrapers.bangla.bdix_scraper import BDIXScraper
 from src.scrapers.bangla.btv_scraper import BTVScraper
 from src.scrapers.dynamic_scraper import DynamicScraper
+from src.scrapers.generated_loader import load_generated_scrapers
 from src.scrapers.english.english_movies_scraper import EnglishMoviesScraper
 from src.scrapers.english.english_music_scraper import EnglishMusicScraper
 from src.scrapers.hindi.hindi_movies_scraper import HindiMoviesScraper
 from src.scrapers.hindi.hindi_music_scraper import HindiMusicScraper
 from src.scrapers.kolkata.kolkata_movies_scraper import KolkataMoviesScraper
 from src.scrapers.kolkata.kolkata_music_scraper import KolkataMusicScraper
-from src.utils.helpers import classify_target_channel
+from src.utils.helpers import classify_target_channel, is_radio_channel
 from src.utils.http_client import HttpClient
 from src.utils.logger import logger
 from src.validators.deduplicator import Deduplicator
@@ -82,6 +83,8 @@ async def run_pipeline():
         # 5. Dynamic (Discovered & Learned from GitHub intelligence)
         DynamicScraper(http_client=http_client),
     ]
+    # 6. Auto-generated scraper tools written by the intelligence engine
+    scrapers.extend(load_generated_scrapers(http_client=http_client))
 
     scrape_tasks = [s.run() for s in scrapers]
     scrape_results = await asyncio.gather(*scrape_tasks)
@@ -101,10 +104,14 @@ async def run_pipeline():
 
     for res in scrape_results:
         for ch in res.channels:
+            # Strictly reject any radio or audio-only streams
+            if is_radio_channel(ch.name, ch.group_title or "", ch.url):
+                continue
+
             # Ensure channel matches target categories
             cat = ch.category
             if cat not in target_categories:
-                detected_cat = classify_target_channel(ch.name, ch.group_title or "")
+                detected_cat = classify_target_channel(ch.name, ch.group_title or "", ch.url)
                 if detected_cat:
                     ch.category = detected_cat
                     cat = detected_cat

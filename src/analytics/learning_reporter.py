@@ -26,10 +26,24 @@ class LearningReporter:
             "",
             f"- **GitHub Queries Executed:** {learning_results.get('queries_run', 0)}",
             f"- **Repositories Analyzed:** {learning_results.get('repos_analyzed', 0)}",
+            f"- **Scraper Tools Written:** {len(learning_results.get('scrapers_generated', []))}",
+            "",
+            "## Auto-Generated Scrapers",
+            "",
+        ]
+
+        generated = learning_results.get("scrapers_generated", [])
+        if generated:
+            for name in generated:
+                lines.append(f"- `{name}`")
+        else:
+            lines.append("*No new scraper tools written this cycle.*")
+
+        lines.extend([
             "",
             "## 📂 Analyzed Repositories This Cycle",
             "",
-        ]
+        ])
 
         repos = learning_results.get("analyzed_repos", [])
         if repos:

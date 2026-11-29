@@ -22,14 +22,5 @@ class HindiRadioScraper(BaseScraper):
         super().__init__(name="Hindi Radio", language="hindi", http_client=http_client)
 
     async def scrape(self) -> List[Channel]:
-        channels = []
-        for name, url, category in self.STREAMS:
-            channels.append(Channel(
-                name=name,
-                url=url,
-                language="hindi",
-                category=category,
-                source_name=self.name,
-                tvg_name=name,
-            ))
-        return channels
+        # Radio streams strictly disabled per policy
+        return []

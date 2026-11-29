@@ -54,8 +54,8 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add output/ data/
-          git commit -m "chore(auto): update IPTV playlists and intelligence [skip ci]"
+          git add output/ data/ src/scrapers/generated/
+          git commit -m "chore(auto): update playlists, learned sources, and generated scrapers [skip ci]"
           git push
 
       - name: 📤 Upload Run Report Artifact

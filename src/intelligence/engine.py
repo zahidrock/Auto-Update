@@ -8,6 +8,7 @@ from src.config import load_config
 from src.intelligence.github_discoverer import GitHubDiscoverer
 from src.intelligence.repo_analyzer import RepoAnalyzer
 from src.intelligence.knowledge_extractor import KnowledgeStore
+from src.intelligence.scraper_synthesizer import ScraperSynthesizer
 from src.utils.logger import logger
 
 
@@ -18,6 +19,7 @@ class IntelligenceEngine:
         self.discoverer = GitHubDiscoverer(token=github_token)
         self.analyzer = RepoAnalyzer(discoverer=self.discoverer)
         self.store = KnowledgeStore()
+        self.synthesizer = ScraperSynthesizer()
 
     def run_learning_cycle(self, max_queries: int = 4) -> Dict[str, Any]:
         """Execute one complete learning cycle."""
@@ -33,6 +35,7 @@ class IntelligenceEngine:
             "queries_run": 0,
             "repos_analyzed": 0,
             "new_sources_discovered": 0,
+            "scrapers_generated": [],
             "analyzed_repos": [],
         }
 
@@ -60,8 +63,15 @@ class IntelligenceEngine:
         if all_knowledge:
             self.store.merge_knowledge(all_knowledge)
 
+        # Always try to grow new scraper tools from the full learned source set
+        try:
+            generated = self.synthesizer.synthesize(self.store.get_sources())
+            results["scrapers_generated"] = generated
+        except Exception as exc:
+            logger.warning(f"Scraper synthesis failed: {exc}")
+
         logger.info(
             f"Learning cycle complete: {results['repos_analyzed']} repos analyzed across "
-            f"{results['queries_run']} queries"
+            f"{results['queries_run']} queries, {len(results['scrapers_generated'])} scraper(s) written"
         )
         return results

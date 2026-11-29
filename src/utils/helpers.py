@@ -59,7 +59,62 @@ TARGET_CATEGORIES = {
 }
 
 
-def classify_target_channel(name: str, group_title: str = "") -> Optional[str]:
+def is_radio_channel(name: str, group_title: str = "", url: str = "") -> bool:
+    """Strictly detect and exclude any radio, FM, betar, or audio-only streams."""
+    text = f"{name} {group_title}".lower()
+    url_lower = url.lower()
+
+    # 1. URL pattern exclusions
+    audio_extensions = (".mp3", ".aac", ".ogg", ".wav", ".m4a", ".flac", ".opus")
+    if any(url_lower.split("?")[0].endswith(ext) for ext in audio_extensions):
+        return True
+
+    if any(sub in url_lower for sub in ("icecast", "shoutcast", ":8000/", ":8002/", "/radio", "/stream/audio")):
+        return True
+
+    # 2. Strict radio keyword patterns
+    radio_patterns = [
+        r"\bradio\b",
+        r"\bfm\b",
+        r"\bbetar\b",
+        r"\baudio\b",
+        r"\bakashvani\b",
+        r"\bvividh bharati\b",
+        r"\bair\s+(hindi|urdu|bangla|fm|news)\b",
+        r"\bmirchi\b",
+        r"\bred\s*fm\b",
+        r"\bbig\s*fm\b",
+        r"\bfever\s*fm\b",
+        r"\bradio\s*city\b",
+        r"\bishq\s*fm\b",
+        r"\bshadhin\b",
+        r"\bfoorti\b",
+        r"\bdhaka\s*fm\b",
+        r"\bjago\s*fm\b",
+        r"\bpeoples\s*radio\b",
+        r"\bradio\s*today\b",
+        r"\bradio\s*dhaka\b",
+        r"\bcolors\s*fm\b",
+        r"\bcapital\s*fm\b",
+        r"\bheart\s*fm\b",
+        r"\bsmooth\s*radio\b",
+        r"\bkiss\s*fm\b",
+        r"\bclassic\s*fm\b",
+        r"\bmagic\s*fm\b",
+        r"\blbc\b",
+        r"\btalksport\b",
+        r"\bvirgin\s*radio\b",
+        r"\btunein\b",
+    ]
+
+    for pat in radio_patterns:
+        if re.search(pat, text):
+            return True
+
+    return False
+
+
+def classify_target_channel(name: str, group_title: str = "", url: str = "") -> Optional[str]:
     """Classify a channel into one of the user's requested target categories:
     - bd_channels (All Bangladeshi channels)
     - hindi_movies (Hindi Movie channels)
@@ -69,8 +124,12 @@ def classify_target_channel(name: str, group_title: str = "") -> Optional[str]:
     - english_movies (English Movie channels)
     - english_music (English Music channels)
 
-    Returns category key or None if not matching target criteria.
+    Strictly returns None for any radio channels or non-target categories.
     """
+    # 0. STRICT RADIO FILTER - Exclude all radio stations completely
+    if is_radio_channel(name, group_title, url):
+        return None
+
     text = f"{name} {group_title}".lower()
 
     # 1. Kolkata Bangla Music

@@ -37,8 +37,10 @@ class DynamicScraper(BaseScraper):
                     name_candidate = clean_part.replace("_", " ").replace("-", " ").title()
                     break
 
-            from src.utils.helpers import classify_target_channel
-            target_category = classify_target_channel(name_candidate)
+            from src.utils.helpers import classify_target_channel, is_radio_channel
+            if is_radio_channel(name_candidate, "", url):
+                continue
+            target_category = classify_target_channel(name_candidate, "", url)
             if not target_category:
                 # Skip streams that don't match the user's specific target channel list
                 continue

@@ -3,8 +3,8 @@
 Generates properly formatted M3U playlists with all metadata tags:
 - Main combined playlist
 - Split by language (bangla.m3u, hindi.m3u, english.m3u)
-- Split by category (news.m3u, sports.m3u, etc.)
-- Radio playlist (radio.m3u)
+- Split by target category (bd_channels, hindi_movies, etc.)
+Radio streams are never written.
 """
 
 from pathlib import Path
