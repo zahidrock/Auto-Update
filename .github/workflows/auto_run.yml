@@ -8,6 +8,18 @@ on:
     # Runs every 6 hours
     - cron: '0 */6 * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Choose which bot task to run"
+        required: true
+        default: update
+        type: choice
+        options:
+          - update
+          - harvest
+          - validate
+          - evolve
+          - full
     # Allows manual triggering from the UI
   repository_dispatch:
     types: [trigger_bot]
@@ -44,7 +56,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python main.py --update
+          MODE="${{ github.event.inputs.mode || 'update' }}"
+          echo "Selected mode: $MODE"
+          python main.py "--$MODE"
       
       - name: 📊 Upload logs as artifact
         if: always()
