@@ -87,6 +87,14 @@ class GitSync:
                 logger.info("Commit skipped - no new changes or already committed.")
                 return True
 
+            # Rebase the new local commit on top of the latest remote commit.
+            # This must happen AFTER committing; otherwise Git refuses because
+            # the working tree contains staged or unstaged changes.
+            pull_result = self._run_git("pull", "--rebase", "origin", config.GIT_BRANCH)
+            if pull_result is None:
+                logger.error("Pull/rebase failed after local commit; not pushing.")
+                return False
+
             # Push
             push_result = self._run_git("push", "origin", config.GIT_BRANCH)
             if push_result is not None:
@@ -115,11 +123,7 @@ class GitSync:
 
     def check_and_sync(self) -> bool:
         """Full sync check - pull first, then commit/push if needed."""
-        # Pull latest changes
-        pull_result = self._run_git("pull", "--rebase", "origin", config.GIT_BRANCH)
-        if pull_result is None:
-            logger.error("Could not pull latest changes; refusing to push to avoid overwriting remote work.")
-            return False
-
-        # Commit and push new changes
+        # Stage/commit local changes first, then rebase and push inside
+        # commit_and_push. Pulling before committing causes Git's
+        # "cannot pull with rebase: You have unstaged changes" error.
         return self.commit_and_push()
