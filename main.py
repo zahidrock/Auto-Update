@@ -3,6 +3,7 @@
 import asyncio
 import sys
 import logging
+import os
 from pathlib import Path
 
 # Setup basic logging
@@ -25,35 +26,152 @@ This is the autonomous IPTV harvester and self-evolving bot.
 Run with: python main.py
 
 Available modes:
-  --once    : Run one complete cycle
-  --harvest : Run harvest only
-  --validate: Run validation only
-  --evolve  : Run evolution only
+  --once    : Run one complete cycle (harvest + validate + evolve + sync)
+  --harvest : Run harvest only (scan for new scripts/sources)
+  --validate: Run validation only (check stream quality)
+  --evolve  : Run evolution only (AI code generation)
   --update  : Run auto-GitHub sync only
+  --full    : Run full cycle with all modes
 """)
 print("=" * 60)
 
-# Simple one-shot mode for now
-if len(sys.argv) > 1:
-    mode = sys.argv[1].lower()
-    if mode == "--once":
-        print("\n[Mode] Running one complete cycle...")
-    elif mode == "--harvest":
-        print("\n[Mode] Running harvest cycle only...")
-    elif mode == "--validate":
-        print("\n[Mode] Running validation cycle only...")
-    elif mode == "--evolve":
-        print("\n[Mode] Running evolution cycle only...")
-    elif mode == "--update":
-        print("\n[Mode] Running auto-update sync only...")
+# Import bot modules
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from core import (
+    config,
+    database,
+    harvester,
+    evolver,
+    validator,
+    guard,
+    stealth,
+    git_sync,
+    memory as memory_module,
+    security as security_module,
+)
+from core.database import Database
+from core.git_sync import GitSync
+from core.evolver import CodeEvolver
+from core.harvester import Harvester
+from core.validator import StreamValidator
+from core.guard import circuit_breaker, resource_guard
+from core.stealth import StealthSession
+from core.security import security_sanitizer
+
+# Global bot instance
+bot = None
+
+
+def initialize_bot():
+    """Initialize the bot and all modules."""
+    global bot
+    try:
+        bot = AutoUpdateBot()
+        asyncio.run(bot.initialize())
+        logger.info("Bot initialized successfully.")
+        return True
+    except Exception as e:
+        logger.error(f"Failed to initialize bot: {e}")
+        print(f"\n[!] Error initializing bot: {e}")
+        return False
+
+
+async def run_harvest_cycle():
+    """Run harvest cycle."""
+    if not bot:
+        return
+    print("\n[Harvest] Starting harvest cycle...")
+    await bot.run_harvest_cycle()
+    print("[Harvest] Harvest cycle completed.")
+
+
+async def run_validation_cycle():
+    """Run validation cycle."""
+    if not bot:
+        return
+    print("\n[Validation] Starting validation cycle...")
+    await bot.run_validation_cycle()
+    print("[Validation] Validation cycle completed.")
+
+
+async def run_evolution_cycle():
+    """Run evolution cycle."""
+    if not bot:
+        return
+    print("\n[Evolution] Starting evolution cycle...")
+    await bot.run_evolution_cycle()
+    print("[Evolution] Evolution cycle completed.")
+
+
+async def run_auto_update():
+    """Run auto-update synchronization."""
+    if not bot:
+        return
+    print("\n[GitSync] Running auto-update synchronization...")
+    await bot.run_auto_update()
+    print("[GitSync] Auto-update synchronization completed.")
+
+
+async def run_full_cycle():
+    """Run one complete autonomous cycle of all operations."""
+    if not bot:
+        return
+    print("\n" + "=" * 60)
+    print("STARTING FULL AUTONOMOUS CYCLE")
+    print("=" * 60)
+    try:
+        await bot.run_full_cycle()
+        print("FULL CYCLE COMPLETED")
+    except Exception as e:
+        logger.error(f"Full cycle error: {e}")
+        print(f"\n[!] Full cycle error: {e}")
+    print("=" * 60 + "\n")
+
+
+def main():
+    """Main entry point."""
+    global bot
+
+    # Parse mode argument
+    if len(sys.argv) > 1:
+        mode = sys.argv[1].lower()
     else:
-        print(f"\n[!] Unknown mode: {mode}")
-        print("Available: --once, --harvest, --validate, --evolve, --update")
-else:
-    print("\n[Mode] Starting autonomous loop (press Ctrl+C to stop)...")
-    print("       Use --once for single run, or run without args for continuous mode.")
+        mode = ""
 
-print("=" * 60 + "\n")
+    # Initialize bot if needed
+    if mode in ["--once", "--harvest", "--validate", "--evolve", "--update", "--full"]:
+        if not initialize_bot():
+            return
 
-# Just log and exit for now - full orchestrator can be enabled later
-logging.getLogger("AutoUpdateBot").info("Bot initialized - use --once mode for single cycle")
+    # Execute the selected mode
+    if mode == "--once":
+        asyncio.run(run_full_cycle())
+    elif mode == "--harvest":
+        asyncio.run(run_harvest_cycle())
+    elif mode == "--validate":
+        asyncio.run(run_validation_cycle())
+    elif mode == "--evolve":
+        asyncio.run(run_evolution_cycle())
+    elif mode == "--update":
+        asyncio.run(run_auto_update())
+    elif mode == "--full":
+        asyncio.run(run_full_cycle())
+    else:
+        # Start autonomous loop
+        print("\n[Mode] Starting autonomous loop (press Ctrl+C to stop)...")
+        print("       Use --once for single run, or run without args for continuous mode.")
+        try:
+            if not initialize_bot():
+                return
+            asyncio.run(bot.start_autonomous_loop())
+        except KeyboardInterrupt:
+            print("\n[!] Stop signal received. Shutting down...")
+            if bot:
+                bot.stop()
+            logging.shutdown()
+            sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()
