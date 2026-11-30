@@ -128,3 +128,58 @@ class Database:
                 ),
             )
             conn.commit()
+
+    def add_source(self, url: str, source_type: str, content: str = "") -> bool:
+        """Store a discovered public source; return True only for a new URL."""
+        now = datetime.utcnow().isoformat()
+        with self._get_conn() as conn:
+            cursor = conn.execute(
+                """
+                INSERT OR IGNORE INTO sources
+                    (url, source_type, script_content, status, created_at, updated_at)
+                VALUES (?, ?, ?, 'discovered', ?, ?)
+                """,
+                (url, source_type, content, now, now),
+            )
+            conn.commit()
+            return cursor.rowcount > 0
+
+    def get_streams(self) -> List[Dict[str, Any]]:
+        """Return stored stream records for validation."""
+        with self._get_conn() as conn:
+            rows = conn.execute(
+                "SELECT * FROM streams ORDER BY quality_score DESC, channel_name"
+            ).fetchall()
+            return [dict(row) for row in rows]
+
+    def update_stream_validation(self, url: str, result: Dict[str, Any]) -> None:
+        """Update validation metadata for an existing stream URL."""
+        with self._get_conn() as conn:
+            conn.execute(
+                """
+                UPDATE streams
+                SET resolution = ?, bitrate = ?, is_live = ?, drm_protected = ?,
+                    drm_token = ?, quality_score = ?, last_validated = ?,
+                    validation_count = validation_count + 1
+                WHERE url = ?
+                """,
+                (
+                    result.get("resolution"),
+                    result.get("bitrate", 0),
+                    int(bool(result.get("is_live"))),
+                    int(bool(result.get("drm_protected"))),
+                    result.get("drm_token", ""),
+                    result.get("quality_score", 0),
+                    time.time(),
+                    url,
+                ),
+            )
+            conn.commit()
+
+    def get_generated_scripts(self) -> List[Dict[str, Any]]:
+        """Return generated script records."""
+        with self._get_conn() as conn:
+            rows = conn.execute(
+                "SELECT * FROM generated_scripts ORDER BY created_at DESC"
+            ).fetchall()
+            return [dict(row) for row in rows]
