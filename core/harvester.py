@@ -6,7 +6,7 @@ import asyncio
 import logging
 import re
 import base64
-from typing import List, Dict, Set
+from typing import List, Dict, Set, Optional
 
 from datetime import datetime
 
@@ -38,7 +38,7 @@ class Harvester:
         if config.PROXY_ENABLED and config.PROXY_HOST:
             proxy = proxy_pool.get_proxy()
             if proxy:
-                logger.info("Using proxy for GitHub harvest: %s", proxy.get("https", "direct"))
+                logger.info("Using proxy for GitHub harvest")
 
         github_sources = await self._harvest_github(proxy)
         discovered.extend(github_sources)
