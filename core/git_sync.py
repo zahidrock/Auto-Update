@@ -6,12 +6,15 @@ import subprocess
 import json
 import os
 import time
+import logging
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Dict, Any
 
 from . import config
 from .database import Database
+
+logger = logging.getLogger(__name__)
 
 
 class GitSync:
