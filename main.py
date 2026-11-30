@@ -67,6 +67,12 @@ def initialize_bot():
     """Initialize the bot and all modules."""
     global bot
     try:
+        if len(sys.argv) > 1 and sys.argv[1].lower() == "--update":
+            db = Database()
+            bot = GitSync(db)
+            logger.info("Git sync initialized successfully.")
+            return True
+
         bot = AutoUpdateBot()
         asyncio.run(bot.initialize())
         logger.info("Bot initialized successfully.")
@@ -109,7 +115,12 @@ async def run_auto_update():
     if not bot:
         return
     print("\n[GitSync] Running auto-update synchronization...")
-    await bot.run_auto_update()
+    if isinstance(bot, GitSync):
+        success = bot.check_and_sync()
+        if not success:
+            raise RuntimeError("GitHub synchronization failed. Check GitHub token and git logs.")
+    else:
+        await bot.run_auto_update()
     print("[GitSync] Auto-update synchronization completed.")
 
 
