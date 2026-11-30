@@ -22,10 +22,9 @@ logging.basicConfig(
 logger = logging.getLogger("AutoUpdateBot")
 
 print("=" * 60)
-print("🤖 Auto-Update Bot Starting...")
+print("Auto-Update Bot Starting...")
 print("=" * 60)
-print("""
-This is the autonomous IPTV harvester and self-evolving bot.
+print("""This is the autonomous IPTV harvester and self-evolving bot.
 Run with: python main.py
 
 Available modes:
@@ -50,6 +49,7 @@ from core import (
     guard,
     stealth,
     git_sync,
+    proxy_pool as proxy_pool_module,
     memory as memory_module,
     security as security_module,
 )
@@ -75,12 +75,20 @@ class AutoUpdateBot:
         self.validator = StreamValidator()
         self.evolver = CodeEvolver(self.db)
         self.git_sync = GitSync(self.db)
+        self.proxy_pool = proxy_pool_module.proxy_pool
         self._running = True
 
     async def initialize(self):
         logger.info("Bot modules initialized.")
 
     async def run_harvest_cycle(self):
+        # Use proxy if enabled
+        proxy = None
+        if config.PROXY_ENABLED and config.PROXY_HOST:
+            proxy = self.proxy_pool.get_proxy()
+            if proxy:
+                logger.info("Using proxy for harvest")
+
         sources = await self.harvester.harvest_all()
         logger.info("Harvest completed: %d sources discovered.", len(sources))
         return sources

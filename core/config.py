@@ -1,5 +1,4 @@
-"""
-Config - Central configuration for Auto-Update IPTV Bot
+"""Config - Central configuration for Auto-Update IPTV Bot
 """
 import os
 from pathlib import Path
@@ -28,6 +27,14 @@ FREE_LLM_ENDPOINT = os.getenv("FREE_LLM_ENDPOINT", "")
 LLM_MODEL = "gpt-4o-mini"
 LLM_MAX_TOKENS = 4000
 LLM_TEMPERATURE = 0.7
+
+# === Proxy ===
+PROXY_ENABLED = os.getenv("PROXY_ENABLED", "False").lower() == "true"
+PROXY_HOST = os.getenv("PROXY_HOST", "")
+PROXY_PORT = int(os.getenv("PROXY_PORT", "8080"))
+PROXY_TYPE = os.getenv("PROXY_TYPE", "http")
+PROXY_POOL_SIZE = int(os.getenv("PROXY_POOL_SIZE", "10"))
+PROXY_HEALTH_THRESHOLD = float(os.getenv("PROXY_HEALTH_THRESHOLD", "30.0"))
 
 # === Harvester ===
 HARVEST_INTERVAL_HOURS = 6
