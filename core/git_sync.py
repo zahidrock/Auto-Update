@@ -35,9 +35,14 @@ class GitSync:
                 text=True,
                 timeout=60
             )
-            return result.stdout.strip() if result.returncode == 0 else None
+            if result.returncode != 0:
+                error_text = (result.stderr or result.stdout or "Unknown git error").strip()
+                logger.error("Git command failed (%s): %s", " ".join(args), error_text)
+                return None
+            # An empty stdout is still a successful command (notably git push).
+            return result.stdout.strip()
         except Exception as e:
-            logger.error(f"Git command failed: {e}")
+            logger.exception("Git command failed (%s): %s", " ".join(args), e)
             return None
 
     def get_status(self) -> Dict[str, Any]:
@@ -84,7 +89,7 @@ class GitSync:
 
             # Push
             push_result = self._run_git("push", "origin", config.GIT_BRANCH)
-            if push_result:
+            if push_result is not None:
                 logger.info(f"Successfully pushed to GitHub: {commit_msg}")
                 # Log the evolution
                 self.db.log_evolution(
@@ -111,7 +116,10 @@ class GitSync:
     def check_and_sync(self) -> bool:
         """Full sync check - pull first, then commit/push if needed."""
         # Pull latest changes
-        pull_result = self._run_git("pull", "origin", config.GIT_BRANCH)
-        
+        pull_result = self._run_git("pull", "--rebase", "origin", config.GIT_BRANCH)
+        if pull_result is None:
+            logger.error("Could not pull latest changes; refusing to push to avoid overwriting remote work.")
+            return False
+
         # Commit and push new changes
         return self.commit_and_push()
