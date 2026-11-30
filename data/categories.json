@@ -1,0 +1,42 @@
+{
+  "bangladeshi": {
+    "name": "Bangladeshi Channels",
+    "keywords": ["gtv", "t-sports", "tsports", "nagorik", "independent", "somoy", "bangla tv", "channel 24", "atn bangla", "rtv", "ekattor", "jamuna", "mytv", "boishakhi", "dbc news"],
+    "priority": "high"
+  },
+  "indian_bangla": {
+    "name": "Indian Bangla",
+    "keywords": ["star jalsha", "zee bangla", "colors bangla", "jalsha movies", "star jalsha hd", "zee bangla hd", "colors bangla hd", "jalsa movies"],
+    "priority": "high"
+  },
+  "hindi_movies": {
+    "name": "Hindi Movies",
+    "keywords": ["zee cinema", "sony max", "star gold", "b4u movies", "colors cineplex", "zee cinema hd", "sony max hd", "star gold hd", "utv movies", "movies ok"],
+    "priority": "high"
+  },
+  "hindi_music": {
+    "name": "Hindi Music",
+    "keywords": ["mtv india", "9xm", "b4u music", "mastiii", "mtv beats", "9x jalwa", "zoom tv", "bindass"],
+    "priority": "medium"
+  },
+  "english_movies": {
+    "name": "English Movies",
+    "keywords": ["hbo", "wb", "star movies", "sony pix", "paramount", "hbo hd", "star movies hd", "movies now", "romedy now", "fx", "tcn"],
+    "priority": "high"
+  },
+  "english_music": {
+    "name": "English Music",
+    "keywords": ["mtv hits", "club mtv", "trace urban", "vh1", "mtv live", "mtv base"],
+    "priority": "medium"
+  },
+  "kids": {
+    "name": "Kids",
+    "keywords": ["cartoon network", "pogo", "disney channel", "nick india", "nickelodeon", "cartoon network hd", "disney junior", "hungama tv", "sony yay"],
+    "priority": "medium"
+  },
+  "sports": {
+    "name": "Sports",
+    "keywords": ["star sports", "sony sports", "ten sports", "willow tv", "tnt sports", "espn", "bein sports", "sky sports", "star sports 1", "star sports 2", "star sports 3", "sony ten 1", "sony ten 2", "sony ten 3", "sony ten 4", "sony ten 5", "sports hd"],
+    "priority": "premium"
+  }
+}
