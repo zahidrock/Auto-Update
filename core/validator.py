@@ -166,3 +166,23 @@ class StreamValidator:
             score -= 20.0
         return max(0.0, min(100.0, score))
 
+    @staticmethod
+    def _calculate_score_from_resolution(resolution: Optional[str]) -> float:
+        """Convert a parsed WxH resolution into a simple quality score."""
+        if not resolution:
+            return 0.0
+        try:
+            width, height = (int(part) for part in resolution.lower().split("x", 1))
+        except (TypeError, ValueError):
+            return 0.0
+        if height >= 2160:
+            return 100.0
+        if height >= 1080:
+            return 90.0
+        if height >= 720:
+            return 75.0
+        if height >= 480:
+            return 55.0
+        if height >= 360:
+            return 40.0
+        return 25.0
