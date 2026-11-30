@@ -66,6 +66,69 @@ from core.security import security_sanitizer
 bot = None
 
 
+class AutoUpdateBot:
+    """Coordinates the bot's implemented modules for each CLI mode."""
+
+    def __init__(self):
+        self.db = Database()
+        self.harvester = Harvester(self.db)
+        self.validator = StreamValidator()
+        self.evolver = CodeEvolver(self.db)
+        self.git_sync = GitSync(self.db)
+        self._running = True
+
+    async def initialize(self):
+        logger.info("Bot modules initialized.")
+
+    async def run_harvest_cycle(self):
+        sources = await self.harvester.harvest_all()
+        logger.info("Harvest completed: %d sources discovered.", len(sources))
+        return sources
+
+    async def run_validation_cycle(self):
+        streams = self.db.get_streams()
+        if not streams:
+            logger.info("No stream URLs are stored yet; nothing to validate.")
+            return 0
+        checked = 0
+        for stream in streams:
+            result = await self.validator.validate_url(stream["url"])
+            self.db.update_stream_validation(stream["url"], result)
+            checked += 1
+        logger.info("Validation completed: %d streams checked.", checked)
+        return checked
+
+    async def run_evolution_cycle(self):
+        scripts = self.db.get_generated_scripts()
+        if not scripts:
+            logger.info("No generated script templates are stored yet; evolution skipped.")
+            return 0
+        logger.info(
+            "Found %d generated script records. Automatic code evolution is not enabled "
+            "until reviewed templates are placed in generated_scripts/.",
+            len(scripts),
+        )
+        return 0
+
+    async def run_auto_update(self):
+        if not self.git_sync.check_and_sync():
+            raise RuntimeError("GitHub synchronization failed; inspect the git error above.")
+
+    async def run_full_cycle(self):
+        await self.run_harvest_cycle()
+        await self.run_validation_cycle()
+        await self.run_evolution_cycle()
+        await self.run_auto_update()
+
+    async def start_autonomous_loop(self):
+        while self._running:
+            await self.run_full_cycle()
+            await asyncio.sleep(config.HARVEST_INTERVAL_HOURS * 3600)
+
+    def stop(self):
+        self._running = False
+
+
 def initialize_bot():
     """Initialize the bot and all modules."""
     global bot
