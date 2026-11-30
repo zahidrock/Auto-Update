@@ -101,3 +101,30 @@ class Database:
                 );
             """)
             conn.commit()
+
+    def log_evolution(
+        self,
+        action: str,
+        description: str = "",
+        success: bool = False,
+        metadata: str = "",
+        commit_hash: str = "",
+    ) -> None:
+        """Record an operation in the evolution log."""
+        with self._get_conn() as conn:
+            conn.execute(
+                """
+                INSERT INTO evolution_log
+                    (action, description, commit_hash, success, metadata, timestamp)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    action,
+                    description,
+                    commit_hash,
+                    int(success),
+                    metadata,
+                    datetime.utcnow().isoformat(),
+                ),
+            )
+            conn.commit()
