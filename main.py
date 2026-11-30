@@ -6,6 +6,9 @@ import logging
 import os
 from pathlib import Path
 
+# Ensure the log directory exists in a fresh GitHub Actions checkout.
+Path("logs").mkdir(parents=True, exist_ok=True)
+
 # Setup basic logging
 logging.basicConfig(
     level=logging.INFO,
