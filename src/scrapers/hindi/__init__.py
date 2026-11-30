@@ -1,1 +1,0 @@
-"""Hindi scrapers package."""
