@@ -5,7 +5,8 @@ Generates new scripts and optimizes existing code using AI.
 import json
 import logging
 import asyncio
-from typing import Optional, Dict, Any
+import re
+from typing import Optional, Dict, Any, List
 
 from . import config
 from .database import Database
