@@ -1,0 +1,259 @@
+name: TestBot V2 Autonomous IPTV Pipeline
+
+on:
+  schedule:
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Prevent overlapping workflow runs:
+# cancel-in-progress: false ensures an active run is never aborted mid-execution
+# and queued runs wait cleanly without colliding.
+concurrency:
+  group: testbot-v2-pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONUNBUFFERED: "1"
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  MAX_RUNTIME_SECONDS: "8400"
+  STRICT_SSL: "0"
+
+jobs:
+  update-iptv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check GitHub API Rate Limit Before Run
+        run: |
+          python - << 'EOF'
+          import json
+          import os
+          import time
+          import urllib.request
+
+          token = os.getenv("GITHUB_TOKEN", "").strip()
+          headers = {
+              "User-Agent": "TestBot-V2-Pipeline",
+              "Accept": "application/vnd.github+json",
+          }
+          if token:
+              headers["Authorization"] = f"Bearer {token}"
+
+          req = urllib.request.Request("https://api.github.com/rate_limit", headers=headers)
+          try:
+              with urllib.request.urlopen(req, timeout=10) as r:
+                  data = json.loads(r.read().decode("utf-8", errors="ignore"))
+                  core = data.get("resources", {}).get("core", {})
+                  search = data.get("resources", {}).get("search", {})
+                  print(f"[RateLimit] Core Remaining: {core.get('remaining')}/{core.get('limit')}")
+                  print(f"[RateLimit] Search Remaining: {search.get('remaining')}/{search.get('limit')}")
+                  rem = core.get("remaining")
+                  rst = core.get("reset", 0)
+                  if isinstance(rem, int) and rem < 150 and rst > int(time.time()):
+                      wait_sec = min(rst - int(time.time()) + 5, 120)
+                      print(f"[RateLimit] Low core quota -> sleeping {wait_sec}s...")
+                      time.sleep(wait_sec)
+          except Exception as e:
+              print(f"[RateLimit] Pre-check skipped: {e}")
+          EOF
+
+      - name: Restore Runtime State & 24h Stream History Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            stream_history.json
+            discovery_engine_state.json
+            source_health.json
+            sleeping_sources.json
+            dead_retry_state.json
+            check_checkpoint.json
+            analyzed_scripts_report.json
+            discovery_search_slot_state.json
+            script_builder_slot_state.json
+            search_slot_state.json
+            etag_cache.json
+            discovered_channels.json
+            discovered_sources.json
+            validation_queue.json
+            dead_channels_backup.json
+          key: testbot-v2-state-${{ github.run_id }}
+          restore-keys: |
+            testbot-v2-state-
+
+      - name: Verify Required Scripts & Python Syntax (compileall)
+        run: |
+          test -f auto_update.py
+          test -f script_analyzer_builder.py
+          python -m compileall -q .
+
+      - name: Create Pre-Run Backup of Playlists & State Files
+        id: backup
+        run: |
+          mkdir -p .backup_tmp
+          for f in playlist.m3u playlist_clean.m3u discovered_playlist.m3u discovered_channels.json discovered_sources.json dead_channels_backup.json; do
+            if [ -f "$f" ]; then
+              cp -p "$f" ".backup_tmp/$f"
+              echo "[Backup] Saved $f"
+            fi
+          done
+
+      - name: Run Source Discovery, Script Builder & Synthesized Collector
+        run: |
+          set -e
+          if [ -f discover_sources.py ]; then
+            python discover_sources.py || echo "[Warn] discover_sources.py exited non-zero; continuing with existing sources."
+          fi
+          python script_analyzer_builder.py
+          if [ -f synthesized_channel_scraper.py ]; then
+            python synthesized_channel_scraper.py
+          fi
+
+      - name: Run TestBot V2 Main Engine
+        run: |
+          set -e
+          python auto_update.py
+
+      - name: Run Playlist Prune / Recovery (if present)
+        run: |
+          set -e
+          if [ -f prune_playlist.py ]; then
+            python prune_playlist.py
+          fi
+
+      - name: Stage & Atomically Validate Playlists (Rollback on Failure)
+        id: atomic_playlists
+        run: |
+          python - << 'EOF'
+          import os
+          import shutil
+          import sys
+          from pathlib import Path
+
+          backup_dir = Path(".backup_tmp")
+          staging_dir = Path(".staging_tmp")
+          staging_dir.mkdir(parents=True, exist_ok=True)
+
+          playlist_targets = ["playlist.m3u", "playlist_clean.m3u"]
+          backup_targets = [
+              "playlist.m3u",
+              "playlist_clean.m3u",
+              "discovered_playlist.m3u",
+              "discovered_channels.json",
+              "discovered_sources.json",
+              "dead_channels_backup.json",
+          ]
+
+          def is_valid_playlist(p: Path) -> bool:
+              if not p.exists() or p.stat().st_size < 100:
+                  return False
+              content = p.read_text(encoding="utf-8", errors="ignore")
+              lines = [ln.strip() for ln in content.splitlines() if ln.strip()]
+              if not lines or not lines[0].startswith("#EXTM3U"):
+                  return False
+              extinf_cnt = sum(1 for ln in lines if ln.startswith("#EXTINF"))
+              url_cnt = sum(1 for ln in lines if ln.startswith(("http://", "https://")))
+              return extinf_cnt >= 5 and url_cnt >= 5
+
+          def rollback_from_backup():
+              print("[ROLLBACK] Playlist integrity check failed! Restoring pre-run backups...")
+              for name in backup_targets:
+                  src = backup_dir / name
+                  if src.exists():
+                      shutil.copy2(src, Path(name))
+                      print(f"[ROLLBACK] Restored {name}")
+
+          staged_any = False
+          for name in playlist_targets:
+              p = Path(name)
+              if p.exists():
+                  staged_any = True
+                  st_file = staging_dir / name
+                  shutil.copy2(p, st_file)
+                  if not is_valid_playlist(st_file):
+                      print(f"[ERROR] Generated {name} failed integrity verification!")
+                      rollback_from_backup()
+                      sys.exit(1)
+
+          if not staged_any:
+              print("[ERROR] Expected playlist files not found after pipeline run!")
+              rollback_from_backup()
+              sys.exit(1)
+
+          # Atomic replacement only after backup & staged verification succeed
+          for name in playlist_targets:
+              st_file = staging_dir / name
+              if st_file.exists():
+                  tmp_target = Path(f".{name}.atomic.tmp")
+                  shutil.copy2(st_file, tmp_target)
+                  os.replace(tmp_target, Path(name))
+                  print(f"[ATOMIC-UPDATE] {name} verified and atomically updated.")
+          EOF
+
+      - name: Cleanup Temporary Backup & Staging Files
+        if: always()
+        run: |
+          rm -rf .backup_tmp .staging_tmp .*.atomic.tmp
+
+      - name: Verify & Push Clean Production Outputs
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Remove temporary/backup artifacts before staging
+          rm -rf .backup_tmp .staging_tmp .*.atomic.tmp
+
+          git add -A
+          if git diff --staged --quiet; then
+            echo "[Git] No changes detected to commit."
+            exit 0
+          fi
+
+          git commit -m "chore(testbot-v2): atomic update of verified IPTV playlist & discovery state [skip ci]"
+
+          branch_name="${{ github.ref_name }}"
+          [ -z "$branch_name" ] && branch_name="main"
+
+          pushed=0
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${branch_name}"; then
+              echo "[Git] Successfully pushed on attempt ${attempt}."
+              pushed=1
+              break
+            fi
+            echo "[Git] Push conflict on attempt ${attempt}; pulling with --rebase..."
+            git pull --rebase --autostash origin "${branch_name}" || {
+              echo "[Git] Rebase conflict encountered!"
+              git rebase --abort || true
+              exit 1
+            }
+            sleep 3
+          done
+
+          if [ "$pushed" -ne 1 ]; then
+            echo "[ERROR] Failed to push after 3 attempts!"
+            exit 1
+          fi
+
+          # Verify pushed commit matches local HEAD
+          local_head="$(git rev-parse HEAD)"
+          remote_head="$(git ls-remote origin "refs/heads/${branch_name}" | awk '{print $1}')"
+          if [ -z "$remote_head" ] || [ "$local_head" != "$remote_head" ]; then
+            echo "[ERROR] Push verification mismatch! Local HEAD: ${local_head}, Remote HEAD: ${remote_head}"
+            exit 1
+          fi
+          echo "[Git] Verified remote HEAD matches ${local_head}."
