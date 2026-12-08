@@ -1,7 +1,8 @@
-name: Sync TestBot
+name: Sync TestBot to Auto-Update
 
 on:
   workflow_dispatch:
+
   schedule:
     - cron: "0 */12 * * *"
 
@@ -13,33 +14,36 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout destination
+      # Destination Repository Checkout
+      - name: Checkout Auto-Update
         uses: actions/checkout@v4
 
+      # Source Repository Download
       - name: Download TestBot
         run: |
           git clone --depth 1 \
             https://github.com/zahidrock/TestBot.git \
             /tmp/TestBot
 
-      - name: Copy files
+      # Copy all files to Root Directory
+      - name: Sync TestBot Files
         run: |
-          mkdir -p TestBot
-          rsync -a \
+          rsync -av \
             --exclude='.git/' \
-            /tmp/TestBot/ TestBot/
+            /tmp/TestBot/ ./
 
-      - name: Commit changes
+      # Commit and Push Changes
+      - name: Commit and Push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add TestBot/
+          git add -A
 
           if ! git diff --cached --quiet; then
-            git commit -m "Auto-sync TestBot files"
-            git push
+            git commit -m "Auto sync TestBot files"
+            git push origin HEAD
           else
-            echo "No changes detected"
+            echo "No changes detected."
           fi
