@@ -1,0 +1,30 @@
+{
+  "aynaott.com": {
+    "Referer": "https://aynaott.com/",
+    "Origin": "https://aynaott.com"
+  },
+  "jagobd.com": {
+    "Referer": "https://www.jagobd.com/",
+    "Origin": "https://www.jagobd.com"
+  },
+  "toffeelive.com": {
+    "Referer": "https://toffeelive.com/",
+    "Origin": "https://toffeelive.com"
+  },
+  "bioscopelive.com": {
+    "Referer": "https://www.bioscopelive.com/",
+    "Origin": "https://www.bioscopelive.com"
+  },
+  "bongobd.com": {
+    "Referer": "https://bongobd.com/",
+    "Origin": "https://bongobd.com"
+  },
+  "tsports.com": {
+    "Referer": "https://www.tsports.com/",
+    "Origin": "https://www.tsports.com"
+  },
+  "rabbitholebd.com": {
+    "Referer": "https://www.rabbitholebd.com/",
+    "Origin": "https://www.rabbitholebd.com"
+  }
+}

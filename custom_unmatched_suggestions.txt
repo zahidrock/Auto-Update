@@ -1,0 +1,68 @@
+=== CUSTOM LIST UNMATCHED NAMES & NEARBY SUGGESTIONS ===
+Total unmatched custom names: 10
+
+1. Custom Name Not Found (Exact): Star Jalsha HD
+   -> Possible Match: Aastha HD (720p) (similarity: 0.51)
+   -> Possible Match: Cartoonito Asia HD (720p) (similarity: 0.48)
+   -> Possible Match: Antena Stars HD (1080i) (similarity: 0.47)
+   -> Possible Match: Canalda 26 HD [Not 24/7] (similarity: 0.45)
+   -> Possible Match: Colors Marathi HD (720p) (similarity: 0.45)
+
+2. Custom Name Not Found (Exact): Zee Bangla HD
+   -> Possible Match: Movie Bangla (similarity: 0.53)
+   -> Possible Match: DD Bangla (576p) (similarity: 0.53)
+   -> Possible Match: Enterr 10 Bangla (720p) (similarity: 0.52)
+   -> Possible Match: ATN Bangla UK (576p) (similarity: 0.52)
+   -> Possible Match: Balapan HD (1080p) (similarity: 0.51)
+
+3. Custom Name Not Found (Exact): Jalsha Movies HD
+   -> Possible Match: Asianet Movies (396p) (similarity: 0.55)
+   -> Possible Match: AXN Movies (720p) (similarity: 0.52)
+   -> Possible Match: All Time Movies (576p) (similarity: 0.49)
+   -> Possible Match: Classic Movies Channel (similarity: 0.49)
+   -> Possible Match: Goldmines Movies (576p) (similarity: 0.48)
+
+4. Custom Name Not Found (Exact): Jamuna TV
+   -> Possible Match: Camu TV (720p) [Not 24/7] (similarity: 0.66)
+   -> Possible Match: Araruna TV (614p) (similarity: 0.65)
+   -> Possible Match: Amman TV (720p) (similarity: 0.63)
+   -> Possible Match: Anand TV (India) (1080p) (similarity: 0.63)
+   -> Possible Match: Anjan TV (720p) (similarity: 0.63)
+
+5. Custom Name Not Found (Exact): Somoy TV
+   -> Possible Match: My TV (Bangladesh) (480p) (similarity: 0.68)
+   -> Possible Match: Comedy.TV (720p) (similarity: 0.63)
+   -> Possible Match: Cosmos Tv (similarity: 0.63)
+   -> Possible Match: Army TV (1080p) (similarity: 0.61)
+   -> Possible Match: COCO TV (1080p) [Not 24/7] (similarity: 0.61)
+
+6. Custom Name Not Found (Exact): Ekattor TV
+   -> Possible Match: Altanto TV (1080p) [Not 24/7] (similarity: 0.63)
+   -> Possible Match: Ahora TV (1080p) [Not 24/7] (similarity: 0.61)
+   -> Possible Match: Astra TV (1080p) (similarity: 0.61)
+   -> Possible Match: Atrak TV (576p) (similarity: 0.61)
+   -> Possible Match: Dark Matter TV (1080p) (similarity: 0.61)
+
+7. Custom Name Not Found (Exact): NTV
+   -> Possible Match: 8NTV (1080p) (similarity: 0.56)
+
+8. Custom Name Not Found (Exact): ATN Bangla
+   -> Possible Match: ATN Bangla UK (576p) (similarity: 0.92)
+   -> Possible Match: DD Bangla (576p) (similarity: 0.65)
+   -> Possible Match: Movie Bangla (similarity: 0.59)
+   -> Possible Match: Enterr 10 Bangla (720p) (similarity: 0.57)
+   -> Possible Match: Madani Channel Bangla (1080p) (similarity: 0.55)
+
+9. Custom Name Not Found (Exact): Deepto TV
+   -> Possible Match: Bebeto TV (1080p) (similarity: 0.68)
+   -> Possible Match: Adesso TV (720p) (similarity: 0.61)
+   -> Possible Match: ADO TV (720p) (similarity: 0.61)
+   -> Possible Match: BET Pluto TV (similarity: 0.61)
+   -> Possible Match: Net TV (similarity: 0.61)
+
+10. Custom Name Not Found (Exact): T Sports
+   -> Possible Match: DD Sports (1080p) (similarity: 0.89)
+   -> Possible Match: beIN Sports (720p) (similarity: 0.83)
+   -> Possible Match: Claro Sports (1080p) (similarity: 0.81)
+   -> Possible Match: beIN Sports 1 (720p) (similarity: 0.78)
+   -> Possible Match: beIN Sports 2 (720p) (similarity: 0.78)

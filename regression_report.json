@@ -1,0 +1,136 @@
+{
+  "passed": true,
+  "checks": {
+    "playlist_integrity": {
+      "ok": true,
+      "details": {
+        "file_exists": true,
+        "file_size_bytes": 613446,
+        "has_extm3u_header": true,
+        "entry_count": 2148,
+        "extinf_count": 2148,
+        "url_count": 2148,
+        "valid_url_count": 2148,
+        "invalid_urls": [],
+        "extinf_url_pairs_ok": true,
+        "category_integrity_ok": true,
+        "category_mismatches": [],
+        "min_entries_met": true,
+        "error": null
+      },
+      "soft": false
+    },
+    "duplicate_detection": {
+      "ok": true,
+      "duplicate_urls": 0,
+      "samples": [],
+      "soft": false
+    },
+    "category_accuracy": {
+      "ok": true,
+      "mismatch_count": 0,
+      "mismatches": [],
+      "soft": false
+    },
+    "url_security": {
+      "ok": true,
+      "insecure_count": 0,
+      "samples": [],
+      "soft": false
+    },
+    "custom_playlist_integrity": {
+      "ok": true,
+      "details": {
+        "file_exists": true,
+        "file_size_bytes": 582508,
+        "has_extm3u_header": true,
+        "entry_count": 2038,
+        "extinf_count": 2038,
+        "url_count": 2038,
+        "valid_url_count": 2038,
+        "invalid_urls": [],
+        "extinf_url_pairs_ok": true,
+        "category_integrity_ok": true,
+        "category_mismatches": [],
+        "min_entries_met": true,
+        "error": null
+      },
+      "soft": false
+    },
+    "bd_ott_playlist_integrity": {
+      "ok": true,
+      "details": {
+        "file_exists": true,
+        "file_size_bytes": 73,
+        "has_extm3u_header": true,
+        "entry_count": 0,
+        "extinf_count": 0,
+        "url_count": 0,
+        "valid_url_count": 0,
+        "invalid_urls": [],
+        "extinf_url_pairs_ok": true,
+        "category_integrity_ok": true,
+        "category_mismatches": [],
+        "min_entries_met": true,
+        "error": null
+      },
+      "soft": false
+    },
+    "backup_recovery": {
+      "ok": true,
+      "last_good_ready": true,
+      "last_good_bootstrap_allowed": false,
+      "custom_playlist_ready": true,
+      "bd_ott_playlist_ready": true,
+      "backup_recovery_test": true,
+      "backup_recovery_details": {
+        "last_good_restore": {
+          "file_exists": true,
+          "file_size_bytes": 613446,
+          "has_extm3u_header": true,
+          "entry_count": 2148,
+          "extinf_count": 2148,
+          "url_count": 2148,
+          "valid_url_count": 2148,
+          "invalid_urls": [],
+          "extinf_url_pairs_ok": true,
+          "category_integrity_ok": true,
+          "category_mismatches": [],
+          "min_entries_met": true,
+          "error": null
+        },
+        "custom_restore": {
+          "file_exists": true,
+          "file_size_bytes": 582508,
+          "has_extm3u_header": true,
+          "entry_count": 2038,
+          "extinf_count": 2038,
+          "url_count": 2038,
+          "valid_url_count": 2038,
+          "invalid_urls": [],
+          "extinf_url_pairs_ok": true,
+          "category_integrity_ok": true,
+          "category_mismatches": [],
+          "min_entries_met": true,
+          "error": null
+        },
+        "bd_ott_restore": {
+          "file_exists": true,
+          "file_size_bytes": 73,
+          "has_extm3u_header": true,
+          "entry_count": 0,
+          "extinf_count": 0,
+          "url_count": 0,
+          "valid_url_count": 0,
+          "invalid_urls": [],
+          "extinf_url_pairs_ok": true,
+          "category_integrity_ok": true,
+          "category_mismatches": [],
+          "min_entries_met": true,
+          "error": null
+        }
+      },
+      "soft": false
+    }
+  }
+}

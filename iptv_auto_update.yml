@@ -1,0 +1,512 @@
+name: IPTV Multi-Source Discovery & Verified Playlist Update
+
+on:
+  schedule:
+    # Frequent discovery every 2 hours
+    - cron: "0 */2 * * *"
+    # Verification & playlist build every 6 hours
+    - cron: "30 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      run_mode:
+        description: "Execution mode: auto, discovery_only, or update_only"
+        required: true
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - discovery_only
+          - update_only
+      max_verify_streams:
+        description: "Batch limit for stream verification in this run"
+        required: false
+        default: "2000"
+        type: string
+
+permissions:
+  contents: write
+
+# One pipeline run at a time. Both jobs rewrite the same state files
+# (source_rotation_state.json, source_history.json, ...), so parallel runs
+# would cause rebase/push conflicts.
+concurrency:
+  group: iptv-pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONUNBUFFERED: "1"
+  TZ: "UTC"
+
+jobs:
+  discover:
+    name: Discover Sources (Quota-Aware & Rotated)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # FIX: previously only the 2-hour cron (and manual auto/discovery_only) started this job,
+    # so the 6-hour cron and update_only runs skipped it - and with it the update job.
+    if: >-
+      github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' && inputs.run_mode != 'update_only')
+    outputs:
+      run_update: ${{ steps.plan.outputs.run_update }}
+      api_intensity: ${{ steps.quota.outputs.intensity }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Determine execution plan
+        id: plan
+        run: |
+          EVENT="${{ github.event_name }}"
+          MODE="${{ github.event_name == 'workflow_dispatch' && inputs.run_mode || 'auto' }}"
+          SCHED="${{ github.event.schedule }}"
+          RUN_UPDATE=false
+
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            # Manual: update only for "auto" (discovery_only stays discovery-only)
+            if [ "$MODE" = "auto" ]; then
+              RUN_UPDATE=true
+            fi
+          elif [ "$SCHED" = "30 */6 * * *" ]; then
+            # Scheduled: the 6-hour cron also verifies and rebuilds playlists
+            RUN_UPDATE=true
+          fi
+
+          echo "event=$EVENT mode=$MODE schedule='$SCHED' -> run_update=$RUN_UPDATE"
+          echo "run_update=$RUN_UPDATE" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+
+      - name: Check GitHub API quota and set discovery intensity
+        id: quota
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+
+          token = os.getenv("GH_TOKEN", "").strip()
+          remaining = 60
+          if token:
+              try:
+                  req = urllib.request.Request(
+                      "https://api.github.com/rate_limit",
+                      headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"},
+                  )
+                  with urllib.request.urlopen(req, timeout=10) as resp:
+                      data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+                  core = (data.get("resources") or {}).get("core") or {}
+                  remaining = int(core.get("remaining", 60))
+              except Exception as exc:
+                  print(f"Quota check warning: {exc}")
+
+          if remaining >= 1000:
+              intensity = "high"
+          elif remaining >= 200:
+              intensity = "medium"
+          else:
+              intensity = "low"
+
+          print(f"GitHub API remaining={remaining} -> intensity={intensity}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"intensity={intensity}\n")
+          PY
+
+      - name: Run source discovery
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISCOVERY_INTENSITY: ${{ steps.quota.outputs.intensity }}
+        run: |
+          if [ -f discover_sources.py ]; then
+            python discover_sources.py
+          else
+            echo "discover_sources.py not found; skipping standalone discovery script."
+          fi
+
+      - name: Validate discover_sources output
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          target = Path("discovered_sources.json")
+          if target.exists() and target.stat().st_size > 2:
+              print("Validation OK: discovered_sources.json exists and is non-empty.")
+          else:
+              print("Validation Warning: discovered_sources.json is missing or empty.")
+          PY
+
+      - name: Run script analyzer builder
+        run: |
+          if [ -f script_analyzer_builder.py ]; then
+            python script_analyzer_builder.py
+          else
+            echo "script_analyzer_builder.py not found; skipping."
+          fi
+
+      - name: Validate script analyzer output
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          target = Path("mined_scraper_patterns.json")
+          if target.exists() and target.stat().st_size > 2:
+              print("Validation OK: mined_scraper_patterns.json exists and is non-empty.")
+          else:
+              print("Validation Note/Warning: mined_scraper_patterns.json is missing or empty.")
+          PY
+
+      - name: Run synthesized channel scraper
+        run: |
+          if [ -f synthesized_channel_scraper.py ]; then
+            python synthesized_channel_scraper.py
+          else
+            echo "synthesized_channel_scraper.py not found; skipping."
+          fi
+
+      - name: Validate synthesized channel scraper output and check verified streams
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          target = Path("synthesized_endpoints.json")
+          if target.exists() and target.stat().st_size > 2:
+              print("Validation OK: synthesized_endpoints.json exists and is non-empty.")
+          else:
+              print("Validation Note/Warning: synthesized_endpoints.json is missing or empty.")
+
+          vstreams = Path("synthesized_verified_streams.txt")
+          if vstreams.exists():
+              size = vstreams.stat().st_size
+              print(f"synthesized_verified_streams.txt size: {size} bytes")
+              if size == 0:
+                  print("Warning: synthesized_verified_streams.txt is 0 bytes / empty.")
+          else:
+              print("Note: synthesized_verified_streams.txt not found.")
+          PY
+
+      - name: Checkpoint SQLite databases and package scraper-learning state
+        run: |
+          python - <<'PY'
+          import glob, os, shutil, sqlite3, tarfile
+          from pathlib import Path
+
+          stage_dir = Path(".state_transfer_stage")
+          if stage_dir.exists():
+              shutil.rmtree(stage_dir)
+          stage_dir.mkdir(parents=True, exist_ok=True)
+
+          # Safely checkpoint all SQLite databases into staged copies
+          db_files = []
+          for pat in ("*.db", "*.sqlite", "*.sqlite3"):
+              db_files.extend(glob.glob(pat))
+
+          for db_str in sorted(set(db_files)):
+              src_db = Path(db_str)
+              if not src_db.is_file():
+                  continue
+              dst_db = stage_dir / src_db.name
+              try:
+                  src_conn = sqlite3.connect(str(src_db))
+                  src_conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+                  dst_conn = sqlite3.connect(str(dst_db))
+                  src_conn.backup(dst_conn)
+                  dst_conn.close()
+                  src_conn.close()
+                  print(f"Checkpointed SQLite DB: {src_db} -> {dst_db}")
+              except Exception as exc:
+                  shutil.copy2(src_db, dst_db)
+                  print(f"Copied SQLite DB fallback: {src_db} ({exc})")
+
+          state_files = [
+              "discovered_sources.json",
+              "discovered_imported.m3u",
+              "synthesized_verified_streams.txt",
+              "mined_scraper_patterns.json",
+              "domain_headers.json",
+              "synthesized_endpoints.json",
+              "source_rotation_state.json",
+              "source_failure_state.json",
+              "source_history.json",
+              "source_intelligence.json",
+              "channel_recovery_queue.json",
+              "performance_history.json",
+              "performance_dashboard.json",
+              "dashboard.md",
+              "README.md",
+              "verify_state.json",
+              "verified_pool.json",
+            ]
+          for fname in state_files:
+              p = Path(fname)
+              if p.exists() and p.is_file():
+                  shutil.copy2(p, stage_dir / p.name)
+
+          archive_path = Path("discovery_state_bundle.tar.gz")
+          with tarfile.open(archive_path, "w:gz") as tar:
+              tar.add(stage_dir, arcname="state")
+          print(f"Created state bundle: {archive_path} ({archive_path.stat().st_size} bytes)")
+          PY
+
+      - name: Upload discovery and learning state artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iptv-discovery-state-${{ github.run_id }}
+          path: discovery_state_bundle.tar.gz
+          retention-days: 2
+
+      - name: Clean discovery temp files before commit
+        env:
+          RUN_UPDATE: ${{ steps.plan.outputs.run_update }}
+        if: env.RUN_UPDATE != 'true'
+        run: |
+          rm -rf .state_transfer_stage discovery_state_bundle.tar.gz __pycache__
+
+      - name: Commit discovery state updates if changed
+        env:
+          RUN_UPDATE: ${{ steps.plan.outputs.run_update }}
+        run: |
+          if [ "$RUN_UPDATE" = "true" ]; then
+            echo "Deferring git commit to downstream update job to avoid push conflict."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f discovered_imported.m3u synthesized_verified_streams.txt || true
+          git add -f mined_scraper_patterns.json domain_headers.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(discovery): rotate sources and update discovery state [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            for attempt in 1 2 3; do
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                break
+              fi
+              echo "Push attempt $attempt failed; rebasing and retrying..."
+              git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+              sleep 2
+            done
+          else
+            echo "No discovery state changes to commit."
+          fi
+
+  verify_and_update:
+    name: Verify Batch Streams & Update Playlists
+    runs-on: ubuntu-latest
+    needs: discover
+    if: >-
+      always() && !cancelled() &&
+      (needs.discover.result == 'success' || needs.discover.result == 'skipped') &&
+      (needs.discover.outputs.run_update == 'true' ||
+       (github.event_name == 'workflow_dispatch' && inputs.run_mode == 'update_only'))
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+
+      - name: Download discovery state artifact (best-effort)
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: iptv-discovery-state-${{ github.run_id }}
+          path: .artifact_in
+
+      - name: Restore SQLite databases and scraper-learning state safely
+        run: |
+          python - <<'PY'
+          import os, shutil, sqlite3, tarfile
+          from pathlib import Path
+
+          bundle = Path(".artifact_in/discovery_state_bundle.tar.gz")
+          if not bundle.exists():
+              print("No artifact bundle found for this run; continuing with checked-out repository state.")
+              raise SystemExit(0)
+
+          extract_dir = Path(".artifact_extracted")
+          if extract_dir.exists():
+              shutil.rmtree(extract_dir)
+          extract_dir.mkdir(parents=True, exist_ok=True)
+
+          with tarfile.open(bundle, "r:gz") as tar:
+              tar.extractall(path=extract_dir)
+
+          state_root = extract_dir / "state"
+          if not state_root.exists():
+              print("Extracted state folder missing; skipping restore.")
+              raise SystemExit(0)
+
+          for item in sorted(state_root.iterdir()):
+              target = Path(item.name)
+              if item.suffix.lower() in (".db", ".sqlite", ".sqlite3"):
+                  for aux in (Path(f"{target}-wal"), Path(f"{target}-shm")):
+                      if aux.exists():
+                          aux.unlink()
+                  try:
+                      src_conn = sqlite3.connect(str(item))
+                      dst_conn = sqlite3.connect(str(target))
+                      src_conn.backup(dst_conn)
+                      dst_conn.close()
+                      src_conn.close()
+                      print(f"Restored SQLite DB cleanly: {target}")
+                  except Exception as exc:
+                      shutil.copy2(item, target)
+                      print(f"Restored SQLite DB via copy: {target} ({exc})")
+              else:
+                  shutil.copy2(item, target)
+                  print(f"Restored state file: {target}")
+
+          shutil.rmtree(extract_dir, ignore_errors=True)
+          shutil.rmtree(Path(".artifact_in"), ignore_errors=True)
+          PY
+
+      - name: Create pre-update backup of playlists
+        run: |
+          python - <<'PY'
+          import shutil
+          from pathlib import Path
+
+          bak_dir = Path(".ci_backup")
+          bak_dir.mkdir(parents=True, exist_ok=True)
+          for fname in ("playlist.m3u", "playlist.last_good.m3u", "custom_playlist.m3u", "bd_all_ott_playlist.m3u"):
+              p = Path(fname)
+              if p.exists() and p.is_file():
+                  shutil.copy2(p, bak_dir / p.name)
+          print("Pre-update backup completed in .ci_backup/")
+          PY
+
+      - name: Run batched stream verification and playlist update
+        id: bot
+        timeout-minutes: 30
+        env:
+          MAX_VERIFY_STREAMS: ${{ github.event_name == 'workflow_dispatch' && inputs.max_verify_streams || '1500' }}
+          UPDATE_WORKERS: "12"
+          HTTP_TIMEOUT: "4.0"
+          MIN_KEEP_RATIO: "0.75"
+          MIN_IDENTITY_KEEP_RATIO: "0.70"
+          MIN_CATEGORY_KEEP_RATIO: "0.65"
+          ROTATION_BATCH_SIZE: "50"
+          FAILED_RETEST_QUOTA: "15"
+          NEW_DOMAIN_QUOTA: "8"
+          STALE_RECHECK_QUOTA: "10"
+          STALE_SOURCE_AGE_SEC: "604800"
+          FAIR_PROBE_CARRYOVER_RATIO: "0.35"
+          FAIR_PROBE_NEW_RESERVE_RATIO: "0.20"
+        run: |
+          python auto_update.py
+          python - <<'PY'
+          from pathlib import Path
+
+          p = Path("playlist.m3u")
+          count = sum(
+              1 for line in p.read_text(encoding="utf-8", errors="ignore").splitlines()
+              if line.strip().startswith("#EXTINF")
+          )
+          print(f"Verified playlist entries after auto_update.py: {count}")
+          PY
+
+      - name: Verify playlist backup and rollback on failure
+        run: |
+          python - <<'PY'
+          import shutil
+          from pathlib import Path
+
+          master = Path("playlist.m3u")
+          last_good = Path("playlist.last_good.m3u")
+          bak_good = Path(".ci_backup/playlist.last_good.m3u")
+          bak_master = Path(".ci_backup/playlist.m3u")
+
+          master_entries = 0
+          if master.exists():
+              master_entries = sum(
+                  1 for ln in master.read_text(encoding="utf-8", errors="ignore").splitlines()
+                  if ln.strip().startswith("#EXTINF")
+              )
+
+          if master_entries == 0:
+              if last_good.exists() and last_good.stat().st_size > 0:
+                  shutil.copy2(last_good, master)
+                  print("Rolled back playlist.m3u from playlist.last_good.m3u")
+              elif bak_good.exists() and bak_good.stat().st_size > 0:
+                  shutil.copy2(bak_good, master)
+                  shutil.copy2(bak_good, last_good)
+                  print("Rolled back playlist.m3u from .ci_backup/playlist.last_good.m3u")
+              elif bak_master.exists() and bak_master.stat().st_size > 0:
+                  shutil.copy2(bak_master, master)
+                  print("Rolled back playlist.m3u from .ci_backup/playlist.m3u")
+              else:
+                  raise SystemExit("Critical: playlist.m3u is empty and no valid backup exists!")
+
+          shutil.rmtree(Path(".ci_backup"), ignore_errors=True)
+          PY
+
+      - name: Clean temp files before commit
+        if: steps.bot.outcome == 'success'
+        run: |
+          rm -rf .state_transfer_stage .artifact_in .artifact_extracted .ci_backup discovery_state_bundle.tar.gz __pycache__
+
+      - name: Prune large JSON files to prevent bloat
+        if: steps.bot.outcome == 'success'
+        run: |
+          python - <<'PY'
+          import auto_update
+          removed = auto_update.prune_large_json_files()
+          for fname, count in removed.items():
+              print(f'Pruned {fname}: removed {count} entries')
+          PY
+
+      - name: Commit updated playlists, dashboard, and learning state
+        if: steps.bot.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f \
+            playlist.m3u \
+            playlist.last_good.m3u \
+            custom_playlist.m3u \
+            bd_all_ott_playlist.m3u \
+            discovered_imported.m3u \
+            synthesized_verified_streams.txt \
+            mined_scraper_patterns.json \
+            domain_headers.json \
+            dashboard.md \
+            README.md \
+            verify_state.json \
+            verified_pool.json \
+            performance_dashboard.json \
+            performance_history.json || true
+          git add -f *.db *.sqlite *.sqlite3 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(iptv): update verified playlists, dashboard, and essential state [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            for attempt in 1 2 3; do
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                break
+              fi
+              echo "Push attempt $attempt failed; rebasing and retrying..."
+              git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+              sleep 2
+            done
+          else
+            echo "No changes detected after verification."
+          fi

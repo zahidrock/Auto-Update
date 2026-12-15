@@ -1,0 +1,775 @@
+{
+  "updated_at": 1797224444,
+  "updated_at_utc": "2026-12-14 05:00:44 UTC",
+  "stream_metrics": {
+    "updated_at_epoch": 1797224444,
+    "updated_at_utc": "2026-12-14 05:00:44 UTC",
+    "active_streams": 2148,
+    "unique_primary_channels": 2038,
+    "unique_channel_identities": 2038,
+    "unique_playable_stream_urls": 2148,
+    "verified_streams": 2148,
+    "recently_verified_streams": 2148,
+    "recently_verified_window_hours": 24.0,
+    "temporarily_unavailable_streams": 0,
+    "permanently_dead_streams": 0,
+    "drm_protected_streams": 0,
+    "auth_required_streams": 0,
+    "fast_premium_brand_streams": {
+      "verified_count": 323,
+      "verification_criteria": "Non-DRM playable stream (HLS/DASH/TS/Media) without auth/login wall; matched against curated FAST premium brand list",
+      "verified_at_epoch": 1797224444,
+      "verified_at_utc": "2026-12-14 05:00:44 UTC"
+    }
+  },
+  "windows": {
+    "7d": {
+      "window_days": 7,
+      "runs_recorded": 5,
+      "avg_active_channels": 1615.0,
+      "top_reliable_channels": [
+        {
+          "canonical_key": "00s replay",
+          "name": "00s replay",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "1",
+          "name": "1",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "1 1 international",
+          "name": "1 1 international",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "1 1 marafon",
+          "name": "1 1 marafon",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "10",
+          "name": "10",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "10 bold",
+          "name": "10 bold",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "1001 noites",
+          "name": "1001 noites",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "123tv",
+          "name": "123tv",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "12tv alicante",
+          "name": "12tv alicante",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 cultura",
+          "name": "13 cultura",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 festival",
+          "name": "13 festival",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 humor",
+          "name": "13 humor",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 kids",
+          "name": "13 kids",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 realities",
+          "name": "13 realities",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 siam thai",
+          "name": "13 siam thai",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        }
+      ],
+      "frequently_flapping_channels": [
+        {
+          "canonical_key": "ajman",
+          "name": "ajman",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "al24 news",
+          "name": "al24 news",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "amu",
+          "name": "amu",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "anc",
+          "name": "anc",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "angelus",
+          "name": "angelus",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "antena international",
+          "name": "antena international",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "aruba",
+          "name": "aruba",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "awe international",
+          "name": "awe international",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "az star",
+          "name": "az star",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "banten",
+          "name": "banten",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "bcn gospel",
+          "name": "bcn gospel",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "bet cinema",
+          "name": "bet cinema",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "channel 24",
+          "name": "channel 24",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "4tv news",
+          "name": "4tv news",
+          "uptime_pct": 40.0,
+          "active_runs": 2,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "and international",
+          "name": "and international",
+          "uptime_pct": 40.0,
+          "active_runs": 2,
+          "total_runs": 5,
+          "recovery_count": 0
+        }
+      ]
+    },
+    "30d": {
+      "window_days": 30,
+      "runs_recorded": 5,
+      "avg_active_channels": 1615.0,
+      "top_reliable_channels": [
+        {
+          "canonical_key": "00s replay",
+          "name": "00s replay",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "1",
+          "name": "1",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "1 1 international",
+          "name": "1 1 international",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "1 1 marafon",
+          "name": "1 1 marafon",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "10",
+          "name": "10",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "10 bold",
+          "name": "10 bold",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "1001 noites",
+          "name": "1001 noites",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "123tv",
+          "name": "123tv",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "12tv alicante",
+          "name": "12tv alicante",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 cultura",
+          "name": "13 cultura",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 festival",
+          "name": "13 festival",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 humor",
+          "name": "13 humor",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 kids",
+          "name": "13 kids",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 realities",
+          "name": "13 realities",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 siam thai",
+          "name": "13 siam thai",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        }
+      ],
+      "frequently_flapping_channels": [
+        {
+          "canonical_key": "ajman",
+          "name": "ajman",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "al24 news",
+          "name": "al24 news",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "amu",
+          "name": "amu",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "anc",
+          "name": "anc",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "angelus",
+          "name": "angelus",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "antena international",
+          "name": "antena international",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "aruba",
+          "name": "aruba",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "awe international",
+          "name": "awe international",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "az star",
+          "name": "az star",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "banten",
+          "name": "banten",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "bcn gospel",
+          "name": "bcn gospel",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "bet cinema",
+          "name": "bet cinema",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "channel 24",
+          "name": "channel 24",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "4tv news",
+          "name": "4tv news",
+          "uptime_pct": 40.0,
+          "active_runs": 2,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "and international",
+          "name": "and international",
+          "uptime_pct": 40.0,
+          "active_runs": 2,
+          "total_runs": 5,
+          "recovery_count": 0
+        }
+      ]
+    },
+    "90d": {
+      "window_days": 90,
+      "runs_recorded": 5,
+      "avg_active_channels": 1615.0,
+      "top_reliable_channels": [
+        {
+          "canonical_key": "00s replay",
+          "name": "00s replay",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "1",
+          "name": "1",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "1 1 international",
+          "name": "1 1 international",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "1 1 marafon",
+          "name": "1 1 marafon",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "10",
+          "name": "10",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "10 bold",
+          "name": "10 bold",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "1001 noites",
+          "name": "1001 noites",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "123tv",
+          "name": "123tv",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "12tv alicante",
+          "name": "12tv alicante",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 cultura",
+          "name": "13 cultura",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 festival",
+          "name": "13 festival",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 humor",
+          "name": "13 humor",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 kids",
+          "name": "13 kids",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 realities",
+          "name": "13 realities",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "13 siam thai",
+          "name": "13 siam thai",
+          "uptime_pct": 100.0,
+          "active_runs": 5,
+          "total_runs": 5,
+          "recovery_count": 0
+        }
+      ],
+      "frequently_flapping_channels": [
+        {
+          "canonical_key": "ajman",
+          "name": "ajman",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "al24 news",
+          "name": "al24 news",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "amu",
+          "name": "amu",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "anc",
+          "name": "anc",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "angelus",
+          "name": "angelus",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "antena international",
+          "name": "antena international",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "aruba",
+          "name": "aruba",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "awe international",
+          "name": "awe international",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "az star",
+          "name": "az star",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "banten",
+          "name": "banten",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "bcn gospel",
+          "name": "bcn gospel",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "bet cinema",
+          "name": "bet cinema",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "channel 24",
+          "name": "channel 24",
+          "uptime_pct": 20.0,
+          "active_runs": 1,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "4tv news",
+          "name": "4tv news",
+          "uptime_pct": 40.0,
+          "active_runs": 2,
+          "total_runs": 5,
+          "recovery_count": 0
+        },
+        {
+          "canonical_key": "and international",
+          "name": "and international",
+          "uptime_pct": 40.0,
+          "active_runs": 2,
+          "total_runs": 5,
+          "recovery_count": 0
+        }
+      ]
+    }
+  },
+  "top_performing_sources": []
+}
